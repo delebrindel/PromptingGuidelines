@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const base = path.join(repo, 'baseline');
+const base = repo;
 const dist = path.join(repo, 'dist');
 const HOOK_FILE = 'guard-bash.mjs';
 const HOOK_MATCHER = 'Bash|PowerShell';
@@ -262,7 +262,7 @@ function frontmatter(text) {
   );
 }
 
-// Static checks on baseline/. Renders in memory and writes nothing.
+// Static checks on the source files. Renders in memory and writes nothing.
 function checkBaseline() {
   const problems = [];
   const skillNames = fs.readdirSync(path.join(base, 'skills'));
@@ -273,25 +273,25 @@ function checkBaseline() {
     problems.push('rules/core.md has no "## Skills" section');
   } else {
     for (const [, name] of core.slice(skillsStart).matchAll(/^- `([a-z0-9-]+)`:/gm)) {
-      if (!skillNames.includes(name)) problems.push(`rules/core.md names skill "${name}" but baseline/skills/${name}/ does not exist`);
+      if (!skillNames.includes(name)) problems.push(`rules/core.md names skill "${name}" but skills/${name}/ does not exist`);
     }
   }
 
   for (const name of skillNames) {
     const file = path.join(base, 'skills', name, 'SKILL.md');
     const meta = fs.existsSync(file) ? frontmatter(read(file)) : null;
-    if (meta?.name !== name || !meta.description) problems.push(`baseline/skills/${name}/SKILL.md needs frontmatter with name "${name}" and a description`);
+    if (meta?.name !== name || !meta.description) problems.push(`skills/${name}/SKILL.md needs frontmatter with name "${name}" and a description`);
   }
 
   for (const file of fs.readdirSync(path.join(base, 'agents'))) {
     const name = file.replace(/\.md$/, '');
     const meta = frontmatter(read(path.join(base, 'agents', file)));
-    if (meta?.name !== name || !meta.description) problems.push(`baseline/agents/${file} needs frontmatter with name "${name}" and a description`);
+    if (meta?.name !== name || !meta.description) problems.push(`agents/${file} needs frontmatter with name "${name}" and a description`);
   }
 
   for (const file of fs.readdirSync(path.join(base, 'hooks'))) {
     const result = spawnSync(process.execPath, ['--check', path.join(base, 'hooks', file)], { encoding: 'utf8' });
-    if (result.status !== 0) problems.push(`baseline/hooks/${file} fails node --check: ${result.stderr.trim()}`);
+    if (result.status !== 0) problems.push(`hooks/${file} fails node --check: ${result.stderr.trim()}`);
   }
 
   // Each runtime's output must not name the other runtime's paths or tools. Such text belongs in runtimes/*.md or an only: block.
