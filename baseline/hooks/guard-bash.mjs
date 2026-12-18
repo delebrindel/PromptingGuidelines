@@ -4,6 +4,21 @@
 // Exit 1 reports a hook failure to the user without blocking.
 import fs from 'node:fs';
 
+// Literal credentials in a command line end up in the transcript and shell history. This blocks them without echoing the command.
+// A value that starts with $, %, <, or ` is treated as a variable or placeholder, not a literal.
+const SECRETS = [
+  { test: /\bsk-(ant-)?[A-Za-z0-9_-]{20,}/, kind: 'an API key (sk- prefix)' },
+  { test: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/, kind: 'a GitHub token' },
+  { test: /\bgithub_pat_[A-Za-z0-9_]{60,}/, kind: 'a GitHub token' },
+  { test: /\bAKIA[0-9A-Z]{16}\b/, kind: 'an AWS access key ID' },
+  { test: /\bAIza[0-9A-Za-z_-]{35}\b/, kind: 'a Google API key' },
+  { test: /\bxox[abprs]-[A-Za-z0-9-]{10,}/, kind: 'a Slack token' },
+  { test: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, kind: 'a private key' },
+  { test: /\bBearer\s+(?!["']?[$%<`{])[A-Za-z0-9._~+/=-]{20,}/i, kind: 'a bearer token' },
+  { test: /\b[A-Za-z_]*(password|passwd|secret|token|api[_-]?key|access[_-]?key)[A-Za-z_]*\s*[=:]\s*(?!["']?[$%<`{])[^\s"';&|]{8,}/i, kind: 'a value assigned to a credential-like name' },
+  { test: /--(password|passwd|token|secret|api-key|apikey|access-key)[= ]+(?!["']?[$%<`{])[^\s"';&|]{8,}/i, kind: 'a credential passed as a flag value' },
+];
+
 const RULES = [
   { test: /\bgit\s+reset\s+--hard\b/, why: 'git reset --hard discards uncommitted work.' },
   { test: /\bgit\s+clean\b[^;&|\n]*\s-[a-zA-Z]*f/, why: 'git clean -f deletes untracked files.' },
@@ -44,6 +59,12 @@ function main() {
   if (typeof command !== 'string') {
     process.stderr.write('guard-bash: tool_input.command is missing or not a string\n');
     process.exit(1);
+  }
+
+  const secret = SECRETS.find((s) => s.test.test(command));
+  if (secret) {
+    process.stderr.write(`Blocked by guard-bash: the command contains ${secret.kind}. Pass the value through an environment variable set outside the command, and do not repeat it. Treat any value already exposed as leaked and recommend rotation.\n`);
+    process.exit(2);
   }
 
   const hit = RULES.find((r) => r.test.test(command));
