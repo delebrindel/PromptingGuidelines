@@ -1,0 +1,19 @@
+# {{PROJECT_NAME}}
+
+Project rules for coding agents. The shared working rules apply in addition to this file. Explicit instructions from the user override both.
+
+## Commands
+
+- Check: `{{CHECK_COMMAND}}`
+- Test: `{{TEST_COMMAND}}`
+- Build: `{{BUILD_COMMAND}}`
+
+Run the narrowest one that covers a change.
+
+## Layout
+
+{{LAYOUT_NOTES}}
+
+## Project rules
+
+{{PROJECT_RULES}}
