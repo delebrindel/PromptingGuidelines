@@ -12,6 +12,7 @@ node scripts/baseline.mjs render                 # preview into dist/claude and 
 node scripts/baseline.mjs install --dry-run      # show what install would change
 node scripts/baseline.mjs install                # copy into ~/.claude and ~/.omp/agent
 node scripts/baseline.mjs init <project-dir>     # write AGENTS.md and CLAUDE.md for a project
+node --test test/*.test.mjs                      # tests for the hook and check
 ```
 
 ## Layout
@@ -54,4 +55,5 @@ omp-only text
 
 - The Bash guard hook is Claude-only. omp has no hooks, so its rules are honor-only.
 - The hook blocks destructive git commands, `rm -rf`, and commands that contain a literal credential.
+- The credential check reads only the command string. A secret written to a file first and then read by the command is not caught. Its patterns can also block benign text such as `token_count=12345678`.
 - `install` backs up any differing file before replacing it and never removes unknown files. Run `--dry-run` first.

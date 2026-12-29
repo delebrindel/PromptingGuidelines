@@ -272,8 +272,13 @@ function checkBaseline() {
   if (skillsStart < 0) {
     problems.push('rules/core.md has no "## Skills" section');
   } else {
+    const listed = new Set();
     for (const [, name] of core.slice(skillsStart).matchAll(/^- `([a-z0-9-]+)`:/gm)) {
+      listed.add(name);
       if (!skillNames.includes(name)) problems.push(`rules/core.md names skill "${name}" but skills/${name}/ does not exist`);
+    }
+    for (const name of skillNames) {
+      if (!listed.has(name)) problems.push(`skills/${name}/ is not listed under "## Skills" in rules/core.md`);
     }
   }
 
