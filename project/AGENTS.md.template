@@ -14,6 +14,10 @@ Run the narrowest one that covers a change.
 
 {{LAYOUT_NOTES}}
 
+## Output expectations
+
+{{OUTPUT_EXPECTATIONS}}
+
 ## Project rules
 
 {{PROJECT_RULES}}
