@@ -71,6 +71,18 @@ Order findings by severity. For each:
 
 End with: scope covered, categories with no findings, and what was not checked.
 
+## Example finding
+
+```
+### 1. SQL built from request input (High)
+
+- **Location**: `src/orders/search.php:31`
+- **Evidence**: `$sql = "SELECT * FROM orders WHERE status = '" . $_GET['status'] . "'";` sends the value to the database with no binding. Traced from the `status` parameter in `routes.php:12` to `search.php:31`.
+- **Impact**: an attacker reads any table the database user can read.
+- **Fix**: bind `:status` with a prepared statement in `search.php`.
+- **Status**: Verified by reading the code path. Not reproduced.
+```
+
 ## Checklist
 
 - [ ] Scope and inventory recorded

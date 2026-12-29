@@ -30,3 +30,7 @@ Report:
 - Questions for the author, especially where the project's layer names are unclear.
 
 If the change respects the boundaries, say so and name the imports you traced.
+
+Example output:
+- Blocking: `src/billing/totals.ts:4` imports `pg` and calls `pool.query` inside `calculateTotal`. The business rule now depends on the driver. Fix: take the line items as a parameter. The caller in `src/app/checkout.ts:22` already loads them.
+- Non-blocking: `src/billing/ports.ts:9` declares `InvoiceStore` with one implementation and no test seam.

@@ -43,6 +43,16 @@ Screenshots committed to a repo are assets. Capture from the running app with de
 - Do not retouch images by hand. Retake the capture if it is wrong.
 - Restore the app's database config to its normal database and confirm it.
 
+## Example
+
+Comparison output for three views, with the reason recorded for each decision:
+
+```
+home.png      sha256 differs. Opened both: the new capture shows the three demo orders the old one lacked. Copy.
+settings.png  identical to the committed file. Skip.
+detail.png    sha256 differs. Opened both: only the footer timestamp changed. Not a reason to replace. Keep the committed file.
+```
+
 ## Checklist
 
 - [ ] Demo data, state confirmed

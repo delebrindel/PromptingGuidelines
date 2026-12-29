@@ -23,3 +23,6 @@ Report:
 - Questions for the author.
 
 If nothing blocks, say so and name what you checked.
+
+Example output:
+- Blocking: `migrations/009_orders_status.sql` was edited to add `DEFAULT 'new'`. Applied migrations must not change, and the runner stores no checksum. Fix: restore file 009 and add `014_orders_status_default.sql` with the `ALTER TABLE`.

@@ -34,6 +34,18 @@ Publishing changes shared state. Get explicit approval for the exact version and
 - Never weaken `prepublishOnly` to get a publish through.
 - Never run `npm audit fix --force`.
 
+## Example approval request
+
+Ask for approval of this exact version and tag. The approval covers nothing else:
+
+```
+Publish @scope/package 1.2.0-beta.0 with dist-tag beta.
+Registry: https://registry.npmjs.org/
+Dry run: <pass or fail, from this session>
+dist-tags before: latest 1.1.3, beta 1.1.0-beta.2
+Reply "approve 1.2.0-beta.0 beta" to publish.
+```
+
 ## Checklist
 
 - [ ] Approval for this version and tag

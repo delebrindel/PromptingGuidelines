@@ -41,6 +41,20 @@ Delete only files you can name and tie to a task. The filesystem root and the ho
 - Never delete the only copy of a backup or bundle without explicit approval.
 - Never delete files inside a git repository as scratch cleanup. Use the repo's own workflow.
 
+## Example inventory
+
+```
+scratch (preselected; confirm)
+  <scratch-root>/invoice-test/logs/          14 MB   modified 2025-06-02
+  <scratch-root>/shots-tmp/preview-01.png     2 MB   modified 2025-06-03
+shot folder (not preselected; confirm ownership)
+  <scratch-root>/gallery-shots/live/         38 MB   modified 2025-05-20
+backup (not preselected; only copy)
+  <backup-folder>/shop-2025-05-28.sql         9 MB   no other copy known
+unknown (left alone)
+  D:/Downloads/setup-tools/                   -      not created by this task
+```
+
 ## Checklist
 
 - [ ] Items checked to exist, sizes recorded
