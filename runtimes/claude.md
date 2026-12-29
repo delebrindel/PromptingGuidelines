@@ -1,7 +1,7 @@
 ## Claude Code
 
 - Skills: `~/.claude/skills/<name>/SKILL.md`. Read the file with the Read tool.
-- Subagents in `~/.claude/agents/`: `scout` (read-only research), `reviewer` (read-only diff review), `security-reviewer` (read-only security review), `a11y-reviewer` (read-only accessibility review; run after changing interactive UI), `migration-reviewer` (read-only SQL migration review; run before a migration is applied or committed). Use `scout` for unfamiliar subsystems so the main context keeps the decision.
+- Subagents in `~/.claude/agents/`: `scout` (read-only research), `reviewer` (read-only diff review), `security-reviewer` (read-only security review), `a11y-reviewer` (read-only accessibility review; run after changing interactive UI), `migration-reviewer` (read-only SQL migration review; run before a migration is applied or committed), `arch-reviewer` (read-only review of layer boundaries and dependency direction; run after a change that adds imports or moves code between layers), `test-reviewer` (read-only test quality review; run after a change that adds or edits tests). Use `scout` for unfamiliar subsystems so the main context keeps the decision.
 - Slash commands in `~/.claude/commands/`: `/review`, `/verify`, `/standup`, `/cleanup`.
 - Use Edit for existing files. Use Write only for new files or full replacements.
 - Plan mode is available for risky multi-file changes.

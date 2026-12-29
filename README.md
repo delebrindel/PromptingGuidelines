@@ -1,10 +1,18 @@
 # PromptingGuidelines
 
-One baseline of rules, skills, subagents, slash commands, and a Bash guard hook for Claude Code and omp. Files are written once at the repo root. `scripts/baseline.mjs` renders them into each runtime's format, and can install them globally or scaffold a project.
+[![CI](https://github.com/delebrindel/PromptingGuidelines/actions/workflows/ci.yml/badge.svg)](https://github.com/delebrindel/PromptingGuidelines/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Node >=22](https://img.shields.io/badge/node-%3E%3D22-brightgreen)
+
+Write your agent rules, skills, and subagents once, then install them into Claude Code and omp. Claude Code also gets a Bash guard that blocks destructive commands before they run.
+
+`scripts/baseline.mjs` renders the root-level sources into each runtime's format, and can install them globally or scaffold a project.
+
+## Why
+
+Each coding agent reads its own instruction files, so the same rules end up copied into several places and drift apart. The destructive-command guard exists only for Claude Code. This repo keeps one source, renders it for each runtime, and installs it without overwriting anything silently: a differing file is backed up first.
 
 ## Quick start
 
-Requires Node.js. Commands run from the repo root.
+Requires Node.js 22 or later. Commands run from the repo root. Tested on Windows 10 with Node 24. CI runs `check` and `test` on Ubuntu and Windows with Node 22 and 24.
 
 ```
 node scripts/baseline.mjs check                  # validate the source files, writes nothing
@@ -12,7 +20,29 @@ node scripts/baseline.mjs render                 # preview into dist/claude and 
 node scripts/baseline.mjs install --dry-run      # show what install would change
 node scripts/baseline.mjs install                # copy into ~/.claude and ~/.omp/agent
 node scripts/baseline.mjs init <project-dir>     # write AGENTS.md and CLAUDE.md for a project
-node --test test/*.test.mjs                      # tests for the hook and check
+node --test test/*.test.mjs                      # tests for the hook, check, install, and init
+```
+
+## Sample output
+
+The hook reads the Claude Code `PreToolUse` payload on stdin and exits with code 2 to block:
+
+```
+$ echo '{"tool_input":{"command":"git reset --hard HEAD~1"}}' | node hooks/guard-bash.mjs
+Blocked by guard-bash: git reset --hard discards uncommitted work.
+Command: git reset --hard HEAD~1
+```
+
+`install --dry-run` with an empty home directory (paths shortened to `~`, middle lines trimmed):
+
+```
+$ HOME=/tmp/demo node scripts/baseline.mjs install --dry-run
+create  ~/.claude/CLAUDE.md
+create  ~/.claude/skills/git-workflow/SKILL.md
+...
+merge   ~/.claude/settings.json
+create  ~/.omp/agent/AGENTS.md
+...
 ```
 
 ## Layout
