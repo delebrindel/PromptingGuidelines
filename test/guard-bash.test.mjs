@@ -30,6 +30,13 @@ describe('guard-bash allows', () => {
     'curl -H "Authorization: Bearer $GITHUB_TOKEN" https://api.example.com',
     'node tool.mjs --token "$API_TOKEN"',
     'echo password=$DB_PASSWORD',
+    'git -C repo status',
+    'git checkout -b feature',
+    'git checkout main',
+    'git branch -d feature',
+    'git push origin HEAD:main',
+    'rm -f notes.txt',
+    'find . -name "*.tmp" -print',
   ]) {
     it(command, () => assert.equal(run(command).status, 0));
   }
@@ -44,6 +51,23 @@ describe('guard-bash blocks destructive commands', () => {
     'rm -rf build',
     'Remove-Item -Recurse -Force .\\dist',
     'rd /s /q build',
+    'git -C repo reset --hard',
+    'git checkout .',
+    'git checkout -- .',
+    'git checkout HEAD -- src/a.js',
+    'git checkout -f main',
+    'git branch -D feature',
+    'git branch -f main HEAD~1',
+    'git push origin +main',
+    'git push origin :feature',
+    'git push --delete origin feature',
+    'find . -name "*.tmp" -delete',
+    'rm -r build',
+    'rm *.log',
+    'del build\\*.log',
+    'Remove-Item .\\dist -Recurse',
+    'DROP DATABASE prod;',
+    'TRUNCATE TABLE users;',
   ]) {
     it(command, () => assert.equal(run(command).status, 2));
   }

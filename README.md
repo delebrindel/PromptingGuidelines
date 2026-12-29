@@ -54,6 +54,6 @@ omp-only text
 ## Notes
 
 - The Bash guard hook is Claude-only. omp has no hooks, so its rules are honor-only.
-- The hook blocks destructive git commands, `rm -rf`, and commands that contain a literal credential.
+- The hook blocks destructive git commands (`reset --hard`, `clean -f`, force pushes, `checkout --`/`checkout .`/`checkout -f`, `branch -D`/`-f`, `push +ref`, `push --delete`, `restore`, `stash`, `add -A`, `commit -a`), recursive and wildcard deletes, `find -delete`, `DROP DATABASE`/`SCHEMA`, `TRUNCATE TABLE`, and commands that contain a literal credential. It matches the command text with regexes, so it misses other spellings (for example a quoted `git -C "my repo"`) and can block benign text.
 - The credential check reads only the command string. A secret written to a file first and then read by the command is not caught. Its patterns can also block benign text such as `token_count=12345678`.
 - `install` backs up any differing file before replacing it and never removes unknown files. Run `--dry-run` first.

@@ -111,15 +111,17 @@ function writeFiles(root, files) {
   }
 }
 
-// Writes dist/<runtime>/ as a preview of exactly what install would copy.
-function renderAll() {
+// Builds every runtime's files. With writeDist, also writes dist/<runtime>/ as a preview of exactly what install would copy.
+function renderAll({ writeDist }) {
   const built = new Map();
   for (const runtime of Object.keys(RUNTIMES)) {
     const files = collect(runtime);
-    const outDir = path.join(dist, runtime);
-    fs.rmSync(outDir, { recursive: true, force: true });
-    writeFiles(outDir, files);
-    console.log(`rendered ${files.size} files -> ${path.relative(repo, outDir)}`);
+    if (writeDist) {
+      const outDir = path.join(dist, runtime);
+      fs.rmSync(outDir, { recursive: true, force: true });
+      writeFiles(outDir, files);
+      console.log(`rendered ${files.size} files -> ${path.relative(repo, outDir)}`);
+    }
     built.set(runtime, files);
   }
   return built;
@@ -191,7 +193,7 @@ function installRuntime(runtime, files, dryRun) {
 }
 
 function install(dryRun) {
-  const built = renderAll();
+  const built = renderAll({ writeDist: !dryRun });
   for (const [runtime, files] of built) installRuntime(runtime, files, dryRun);
 }
 
@@ -327,7 +329,7 @@ function check() {
 
 switch (command) {
   case 'render':
-    renderAll();
+    renderAll({ writeDist: true });
     break;
   case 'check':
     check();
