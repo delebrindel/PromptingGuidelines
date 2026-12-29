@@ -1,0 +1,16 @@
+{
+  "name": "prompting-guidelines",
+  "version": "0.1.0",
+  "description": "One baseline of rules, skills, subagents, slash commands, and a Bash guard hook for Claude Code and omp.",
+  "author": "Cristobal Torres",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/baseline.mjs check",
+    "render": "node scripts/baseline.mjs render",
+    "test": "node --test test/*.test.mjs"
+  }
+}

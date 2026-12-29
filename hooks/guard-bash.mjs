@@ -19,30 +19,36 @@ const SECRETS = [
   { test: /--(password|passwd|token|secret|api-key|apikey|access-key)[= ]+(?!["']?[$%<`{])[^\s"';&|]{8,}/i, kind: 'a credential passed as a flag value' },
 ];
 
+// Git global options (-C <path>, -c key=value, --no-pager) can sit between `git` and the subcommand.
+const GIT = String.raw`\bgit(?:\s+(?:-C|-c)\s+\S+|\s+--[\w-]+(?:=\S+)?)*\s+`;
 const RULES = [
-  { test: /\bgit\s+reset\s+--hard\b/, why: 'git reset --hard discards uncommitted work.' },
-  { test: /\bgit\s+clean\b[^;&|\n]*\s-[a-zA-Z]*f/, why: 'git clean -f deletes untracked files.' },
-  { test: /\bgit\s+push\b[^;&|\n]*\s(--force(-with-lease)?|-f)(\s|$)/, why: 'A force push rewrites shared history.' },
-  { test: /\bgit\s+(checkout\s+--\s|restore\b|stash\b)/, why: 'This can discard or hide uncommitted work, including other agents\u2019.' },
-  { test: /\bgit\s+add\s+(-A\b|--all\b|\.(\s|$))/, why: 'Staging everything stages other changes in a shared worktree. Stage explicit paths.' },
-  { test: /\bgit\s+commit\b[^;&|\n]*\s(--all\b|-[a-zA-Z]*a)/, why: 'git commit -a stages every tracked change. Stage explicit paths.' },
+  { test: new RegExp(GIT + String.raw`reset\s+--hard\b`), why: 'git reset --hard discards uncommitted work.' },
+  { test: new RegExp(GIT + String.raw`clean\b[^;&|\n]*\s-[a-zA-Z]*f`), why: 'git clean -f deletes untracked files.' },
+  { test: new RegExp(GIT + String.raw`push\b[^;&|\n]*\s(--force(-with-lease)?|-f)(\s|$)`), why: 'A force push rewrites shared history.' },
+  { test: new RegExp(GIT + String.raw`push\b[^;&|\n]*(\s\+\S|\s--delete\b|\s-d\b|\s:\S)`), why: 'A +ref refspec forces the push. --delete and :ref remove a remote branch. Both need approval.' },
+  { test: new RegExp(GIT + String.raw`checkout\b[^;&|\n]*(\s--(\s|$)|\s\.(\s|$)|\s-f\b|\s--force\b)`), why: 'checkout --, checkout ., and checkout -f overwrite uncommitted changes.' },
+  { test: new RegExp(GIT + String.raw`branch\b[^;&|\n]*(\s-[a-zA-Z]*D\b|\s-f\b|\s--force\b)`), why: 'branch -D or -f can delete or move a branch and orphan its commits. Use -d, which refuses unmerged branches.' },
+  { test: new RegExp(GIT + String.raw`(restore|stash)\b`), why: 'This can discard or hide uncommitted work, including other agents\u2019.' },
+  { test: new RegExp(GIT + String.raw`add\s+(-A\b|--all\b|\.(\s|$))`), why: 'Staging everything stages other changes in a shared worktree. Stage explicit paths.' },
+  { test: new RegExp(GIT + String.raw`commit\b[^;&|\n]*\s(--all\b|-[a-zA-Z]*a)`), why: 'git commit -a stages every tracked change. Stage explicit paths.' },
+  { test: /\bfind\b[^;&|\n]*\s-delete\b/, why: 'find -delete removes every match with no trash step.' },
+  { test: /(^|[\s;&|])(rm|del|erase|Remove-Item|ri)\s+[^;&|\n]*\*/i, why: 'A wildcard delete removes every match with no trash step. List the matches and confirm them first.' },
+  { test: /\bDROP\s+(DATABASE|SCHEMA)\b|\bTRUNCATE\s+TABLE\b/i, why: 'Dropping a database or schema, or truncating a table, deletes data with no undo.' },
 ];
 
-// Remove-Item and its aliases with -Recurse and -Force. PowerShell accepts abbreviated parameters (-r, -fo).
+// Remove-Item and its aliases with -Recurse. PowerShell accepts abbreviated parameters (-r).
 const PS_DELETE = /\b(Remove-Item|ri|rm|del|erase|rd|rmdir)\b/i;
 const PS_RECURSE = /\s-r[a-z]*(?=\s|$)/i;
-const PS_FORCE = /\s-fo[a-z]*(?=\s|$)/i;
 // cmd forms: rd /s, rmdir /s, del /s.
 const CMD_RECURSIVE = /\b(rd|rmdir|del|erase)\s+[^;&|\n]*\/s\b/i;
 
-function isRecursiveForce(command) {
+// Recursive delete is blocked with or without -f: either form removes whole trees.
+function isRecursiveRm(command) {
   for (const m of command.matchAll(/\brm\s+([^;&|\n]*)/g)) {
     const args = m[1].split(/\s+/);
     const short = args.filter((a) => /^-[^-]/.test(a)).join('');
     const long = args.filter((a) => a.startsWith('--'));
-    const recursive = /[rR]/.test(short) || long.includes('--recursive');
-    const force = /f/.test(short) || long.includes('--force');
-    if (recursive && force) return true;
+    if (/[rR]/.test(short) || long.includes('--recursive')) return true;
   }
   return false;
 }
@@ -68,10 +74,8 @@ function main() {
   }
 
   const hit = RULES.find((r) => r.test.test(command));
-  const psDelete = PS_DELETE.test(command) && PS_RECURSE.test(command) && PS_FORCE.test(command);
-  const reason = hit?.why
-    ?? (isRecursiveForce(command) ? 'rm -rf deletes without a trash step. Confirm the exact paths with the user first.' : null)
-    ?? (psDelete || CMD_RECURSIVE.test(command) ? 'Recursive delete without a trash step. Confirm the exact paths with the user first.' : null);
+  const recursive = isRecursiveRm(command) || (PS_DELETE.test(command) && PS_RECURSE.test(command)) || CMD_RECURSIVE.test(command);
+  const reason = hit?.why ?? (recursive ? 'Recursive delete without a trash step. Confirm the exact paths with the user first.' : null);
   if (reason) {
     process.stderr.write(`Blocked by guard-bash: ${reason}\nCommand: ${command}\n`);
     process.exit(2);

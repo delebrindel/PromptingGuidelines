@@ -111,15 +111,17 @@ function writeFiles(root, files) {
   }
 }
 
-// Writes dist/<runtime>/ as a preview of exactly what install would copy.
-function renderAll() {
+// Builds every runtime's files. With writeDist, also writes dist/<runtime>/ as a preview of exactly what install would copy.
+function renderAll({ writeDist }) {
   const built = new Map();
   for (const runtime of Object.keys(RUNTIMES)) {
     const files = collect(runtime);
-    const outDir = path.join(dist, runtime);
-    fs.rmSync(outDir, { recursive: true, force: true });
-    writeFiles(outDir, files);
-    console.log(`rendered ${files.size} files -> ${path.relative(repo, outDir)}`);
+    if (writeDist) {
+      const outDir = path.join(dist, runtime);
+      fs.rmSync(outDir, { recursive: true, force: true });
+      writeFiles(outDir, files);
+      console.log(`rendered ${files.size} files -> ${path.relative(repo, outDir)}`);
+    }
     built.set(runtime, files);
   }
   return built;
@@ -191,7 +193,7 @@ function installRuntime(runtime, files, dryRun) {
 }
 
 function install(dryRun) {
-  const built = renderAll();
+  const built = renderAll({ writeDist: !dryRun });
   for (const [runtime, files] of built) installRuntime(runtime, files, dryRun);
 }
 
@@ -272,8 +274,13 @@ function checkBaseline() {
   if (skillsStart < 0) {
     problems.push('rules/core.md has no "## Skills" section');
   } else {
+    const listed = new Set();
     for (const [, name] of core.slice(skillsStart).matchAll(/^- `([a-z0-9-]+)`:/gm)) {
+      listed.add(name);
       if (!skillNames.includes(name)) problems.push(`rules/core.md names skill "${name}" but skills/${name}/ does not exist`);
+    }
+    for (const name of skillNames) {
+      if (!listed.has(name)) problems.push(`skills/${name}/ is not listed under "## Skills" in rules/core.md`);
     }
   }
 
@@ -322,7 +329,7 @@ function check() {
 
 switch (command) {
   case 'render':
-    renderAll();
+    renderAll({ writeDist: true });
     break;
   case 'check':
     check();
