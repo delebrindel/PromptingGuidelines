@@ -24,3 +24,6 @@ Report:
 - Questions for the author.
 
 If the tests catch the change, say so and name the tests you checked.
+
+Example output:
+- Blocking: `test/cart.test.ts:17` asserts `expect(total(items)).toBe(total(items))`. Tautology: the expected value comes from the code under test, so the test passes if `total()` returns 0. Fix: assert a literal sum, for example `expect(total([{ price: 5, qty: 2 }])).toBe(10)`.

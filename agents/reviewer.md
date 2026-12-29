@@ -19,3 +19,7 @@ Report:
 - Questions for the author.
 
 If you find nothing blocking, say so and name what you checked.
+
+Example output:
+- Blocking: `src/export.ts:40` writes CSV rows before the 10,000-row limit the task names. The loop at lines 38-44 has no limit check. Fix: check the count before the loop and return the error the task specifies.
+- Non-blocking: `src/export.ts:12` imports `formatDate` and never uses it.

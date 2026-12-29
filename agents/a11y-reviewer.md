@@ -22,3 +22,7 @@ Report:
 - Areas you did not check, including anything that needs a browser.
 
 Do not state that a page or component is accessible. Report what you checked.
+
+Example output:
+- Blocking: `src/ui/Modal.tsx:31` closes with `<div onClick={close}>`. The element is not focusable, has no role, and has no keyboard handler. Fix: use `<button type="button" aria-label="Close">`. Test with `getByRole('button', { name: 'Close' })`.
+- Not run: keyboard behavior in a browser. This reviewer has no browser.

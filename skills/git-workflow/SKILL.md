@@ -57,6 +57,20 @@ await d.commit("<subject>", ["<body line>", "<body line>"]);
 - Before pushing, show the commits (`git log --oneline origin/<branch>..HEAD`) and the remote.
 - If the push is rejected, fetch and inspect the new commits. Do not force.
 
+## Example
+
+Commit for a bug fix, with the check result in the body:
+
+```
+fix: reject missing config file instead of using defaults
+
+The loader fell back to default settings when config/app.json was
+absent, so a wrong path ran with production values. It now exits
+and names the path in the error.
+
+Checked: npm test, 41 pass.
+```
+
 ## Checklist
 
 - [ ] Diff reviewed

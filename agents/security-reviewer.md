@@ -15,3 +15,10 @@ For each finding, report:
 - Severity and confidence, with the reason for each.
 
 Do not report speculative findings. List what you checked and found clean.
+
+Example output:
+- Location: `src/files/download.ts:27`
+- Source to sink: query parameter `name` (`routes.ts:9`) to `path.join(UPLOAD_DIR, name)` to `fs.readFile` (`download.ts:27`). No normalization or prefix check.
+- Condition: an authenticated user sends `name=../../etc/passwd`.
+- Severity: High. Confidence: High. Traced in the code; not reproduced.
+- Checked and clean: session cookies. `HttpOnly` and `Secure` are set in `session.ts:40`.

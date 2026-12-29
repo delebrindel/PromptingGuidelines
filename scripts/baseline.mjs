@@ -226,6 +226,7 @@ function init(dirArg, dryRun, force) {
     TEST_COMMAND: commandFor(['test']),
     BUILD_COMMAND: commandFor(['build']),
     LAYOUT_NOTES: '<!-- Describe the directory layout and entry points. -->',
+    OUTPUT_EXPECTATIONS: '<!-- Required output format, length, and what to report at the end. Delete this line if the shared rules are enough. -->',
     PROJECT_RULES: '<!-- Project-specific rules. Delete this line if there are none. -->',
   };
 

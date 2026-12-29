@@ -12,3 +12,11 @@ Answer the assigned question. Return:
 - Open questions and anything you could not verify.
 
 No recommendations unless asked.
+
+Example output:
+- Symbols: `src/auth/session.ts:14` `createSession`, `src/auth/session.ts:31` `refresh`.
+- Control flow:
+  1. `routes/login.ts:22` calls `createSession(userId)`.
+  2. `createSession` writes the token row (`session.ts:18`) and returns the cookie value.
+  3. `middleware/auth.ts:9` calls `refresh()` on each request when the cookie is older than one hour.
+- Open: no caller of `clearSession` was found, so the logout path is unverified.

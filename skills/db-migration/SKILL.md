@@ -43,6 +43,18 @@ Migrations run once, in name order, and each applied file is recorded in `schema
 - Never run against a live database without approval and a verified backup.
 - Destructive statements (`DROP`, `TRUNCATE`, column removal, `DELETE` without `WHERE`) need explicit confirmation first.
 
+## Example
+
+A new migration that adds a nullable column. The last file in the folder is `013_*.sql`, so this one is 014:
+
+```sql
+-- 014_add_shipping_eta_to_orders.sql
+-- Adds an estimated delivery date so the order page can show it.
+-- Nullable: existing orders have no estimate and must still load.
+ALTER TABLE orders
+  ADD COLUMN shipping_eta DATE NULL AFTER shipped_at;
+```
+
 ## Checklist
 
 - [ ] Next number, new file, applied migrations untouched

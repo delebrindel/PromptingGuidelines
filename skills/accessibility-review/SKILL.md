@@ -59,6 +59,16 @@ Use the `browser` eval namespace. Open the page with `browser.open({ name, url }
 - Do not add ARIA roles where a native element already works.
 - Do not state a page is accessible without evidence from the checks above.
 
+## Example finding
+
+```
+Component: ConfirmDialog (light and dark stories)
+Check: focus returns to the trigger on close
+What happened: Escape closes the dialog, but focus stays on the body. The trigger is not focused again.
+Fix: store the trigger element on open; call focus() on it in the close handler.
+Not checked: VoiceOver and NVDA output. No screen reader was run.
+```
+
 ## Checklist
 
 - [ ] Storybook a11y panel read for each changed story
